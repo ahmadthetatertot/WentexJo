@@ -5,6 +5,8 @@ import { Products } from "@/components/sections/Products";
 import { About } from "@/components/sections/About";
 import { Monaco } from "@/components/sections/Monaco";
 import { Clients } from "@/components/sections/Clients";
+import { Terms } from "@/components/sections/Terms";
+import { FactoryGallery } from "@/components/sections/FactoryGallery";
 import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/sections/Footer";
 
@@ -19,6 +21,8 @@ export default function Home() {
         <About />
         <Monaco />
         <Clients />
+        <Terms />
+        <FactoryGallery />
         <Contact />
       </main>
       <Footer />

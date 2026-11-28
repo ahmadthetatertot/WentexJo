@@ -1,9 +1,38 @@
+import { useState, FormEvent } from "react";
 import { motion } from "framer-motion";
 import { MapPin, Phone, Mail, Printer, MessageCircle } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
+import { WEB3FORMS_KEY } from "@/lib/siteConfig";
 
 export function Contact() {
   const { t } = useLanguage();
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    setStatus("sending");
+    try {
+      const data = new FormData(form);
+      data.append("access_key", WEB3FORMS_KEY);
+      data.append("subject", "Wentex website inquiry");
+      data.append("from_name", "Wentex Website");
+      const res = await fetch("https://api.web3forms.com/submit", { method: "POST", body: data });
+      const json = await res.json();
+      if (json.success) {
+        setStatus("success");
+        form.reset();
+      } else {
+        setStatus("error");
+      }
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  const fieldClass =
+    "w-full bg-transparent border-b border-[#0E1928]/15 py-3 text-[#0E1928] focus:outline-none focus:border-primary transition-colors placeholder-[#0E1928]/30";
+  const labelClass = "block text-xs uppercase tracking-widest text-[#0E1928]/45 mb-2";
 
   const contactItems = [
     {
@@ -108,35 +137,46 @@ export function Contact() {
           >
             <div className="sticky top-32 bg-white p-8 md:p-12 border border-[#0E1928]/8 shadow-sm">
               <h4 className="text-2xl font-serif text-[#0E1928] mb-6">{t("contact.form.title")}</h4>
-              <form className="space-y-6">
+              <form className="space-y-6" onSubmit={onSubmit}>
+                <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
                 {[
-                  { label: t("contact.form.name"), type: "text" },
-                  { label: t("contact.form.emailphone"), type: "text" },
-                ].map(({ label, type }) => (
-                  <div key={label}>
-                    <label className="block text-xs uppercase tracking-widest text-[#0E1928]/45 mb-2">{label}</label>
-                    <input
-                      type={type}
-                      className="w-full bg-transparent border-b border-[#0E1928]/15 py-3 text-[#0E1928] focus:outline-none focus:border-primary transition-colors placeholder-[#0E1928]/30"
-                    />
+                  { name: "name", label: t("contact.form.name"), type: "text" },
+                  { name: "company", label: t("contact.form.company"), type: "text" },
+                  { name: "country", label: t("contact.form.country"), type: "text" },
+                  { name: "contact", label: t("contact.form.emailphone"), type: "text" },
+                ].map(({ name, label, type }) => (
+                  <div key={name}>
+                    <label className={labelClass}>{label}</label>
+                    <input name={name} type={type} required className={fieldClass} />
                   </div>
                 ))}
                 <div>
-                  <label className="block text-xs uppercase tracking-widest text-[#0E1928]/45 mb-2">{t("contact.form.message")}</label>
-                  <textarea
-                    rows={4}
-                    className="w-full bg-transparent border-b border-[#0E1928]/15 py-3 text-[#0E1928] focus:outline-none focus:border-primary transition-colors resize-none"
-                  />
+                  <label className={labelClass}>{t("contact.form.qty")}</label>
+                  <select name="quantity" required defaultValue="" className={fieldClass}>
+                    <option value="" disabled>{t("contact.form.qty.select")}</option>
+                    <option value="500 - 1,000 units">{t("contact.form.qty.1")}</option>
+                    <option value="1,000 - 3,000 units">{t("contact.form.qty.2")}</option>
+                    <option value="3,000+ units">{t("contact.form.qty.3")}</option>
+                  </select>
+                </div>
+                <div>
+                  <label className={labelClass}>{t("contact.form.message.b2b")}</label>
+                  <textarea name="message" rows={4} required className={`${fieldClass} resize-none`} />
                 </div>
                 <motion.button
-                  type="button"
+                  type="submit"
+                  disabled={status === "sending"}
                   whileHover={{ scale: 1.01 }}
                   whileTap={{ scale: 0.99 }}
-                  className="relative w-full py-4 bg-primary text-white text-sm tracking-widest uppercase overflow-hidden group"
+                  className="relative w-full py-4 bg-primary text-white text-sm tracking-widest uppercase overflow-hidden group disabled:opacity-60"
                 >
-                  <span className="relative z-10">{t("contact.form.submit")}</span>
+                  <span className="relative z-10">
+                    {status === "sending" ? t("contact.form.sending") : t("contact.form.submit")}
+                  </span>
                   <div className="absolute inset-0 bg-black/15 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
                 </motion.button>
+                {status === "success" && <p className="text-sm text-green-700" role="status">{t("contact.form.success")}</p>}
+                {status === "error" && <p className="text-sm text-red-700" role="alert">{t("contact.form.error")}</p>}
               </form>
 
               <div className="mt-8 pt-8 border-t border-[#0E1928]/8 text-center">
